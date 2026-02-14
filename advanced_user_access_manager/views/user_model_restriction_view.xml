@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- User Model Restriction list View -->
+        <record id="view_user_model_restriction_list" model="ir.ui.view">
+            <field name="name">user.model.restriction.list</field>
+            <field name="model">user.model.restriction</field>
+            <field name="arch" type="xml">
+                <list string="Model Access Restrictions" create="true" edit="true" delete="true">
+                    <field name="user_id"/>
+                    <field name="model_id"/>
+                    <field name="model_name" invisible="1"/>
+                    <field name="permission_summary"/>
+                    <field name="allow_read" widget="boolean_toggle"/>
+                    <field name="allow_write" widget="boolean_toggle"/>
+                    <field name="allow_create" widget="boolean_toggle"/>
+                    <field name="allow_delete" widget="boolean_toggle"/>
+                    <field name="hide_menu" widget="boolean_toggle"/>
+                    <field name="domain_restriction"/>
+                    <field name="domain_valid" invisible="1"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+        
+        <!-- User Model Restriction Form View -->
+        <record id="view_user_model_restriction_form" model="ir.ui.view">
+            <field name="name">user.model.restriction.form</field>
+            <field name="model">user.model.restriction</field>
+            <field name="arch" type="xml">
+                <form string="Model Access Restriction">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_test_domain" 
+                                    type="object" 
+                                    class="oe_stat_button"
+                                    icon="fa-play"
+                                    string="Test Domain"
+                                    invisible="not domain_restriction"/>
+                        </div>
+                        
+                        <widget name="web_ribbon" title="Inactive" bg_color="bg-danger" 
+                                invisible="active"/>
+                        
+                        <group>
+                            <group>
+                                <field name="user_id" options="{'no_create': True}"/>
+                                <field name="model_id" options="{'no_create': True}"/>
+                                <field name="model_name" readonly="1"/>
+                                <field name="active"/>
+                            </group>
+                            <group>
+                                <field name="permission_summary" readonly="1"/>
+                                <field name="domain_valid" readonly="1" invisible="1"/>
+                            </group>
+                        </group>
+                        
+                        <notebook>
+                            <page string="CRUD Permissions" name="crud_permissions">
+                                <group>
+                                    <group string="Data Permissions">
+                                        <field name="allow_read" widget="boolean_toggle"/>
+                                        <field name="allow_write" widget="boolean_toggle"/>
+                                        <field name="allow_create" widget="boolean_toggle"/>
+                                        <field name="allow_delete" widget="boolean_toggle"/>
+                                    </group>
+                                </group>
+                                
+                                <div class="alert alert-warning" role="alert" style="margin: 10px 0;">
+                                    <strong>Note:</strong> Write, Create, and Delete permissions typically require Read permission to be enabled.
+                                </div>
+                            </page>
+                            
+                            <page string="UI Controls" name="ui_controls">
+                                <group>
+                                    <group string="Menu Controls">
+                                        <field name="hide_menu" widget="boolean_toggle"/>
+                                    </group>
+                                    <group string="Button Controls">
+                                        <field name="hide_create_button" widget="boolean_toggle"/>
+                                        <field name="hide_edit_button" widget="boolean_toggle"/>
+                                        <field name="hide_delete_button" widget="boolean_toggle"/>
+                                    </group>
+                                </group>
+                                
+                                <div class="alert alert-info" role="alert" style="margin: 10px 0;">
+                                    <p><strong>UI Control Behavior:</strong></p>
+                                    <ul>
+                                        <li><strong>Hide Menu:</strong> Hides menu items linked to this model from the user's view</li>
+                                        <li><strong>Hide Create Button:</strong> Removes the Create/New button from list views</li>
+                                        <li><strong>Hide Edit Button:</strong> Removes the Edit button from form views</li>
+                                        <li><strong>Hide Delete Button:</strong> Removes the Delete button from views</li>
+                                    </ul>
+                                </div>
+                            </page>
+                            
+                            <page string="Domain Restriction" name="domain_restriction">
+                                <group>
+                                    <field name="domain_restriction" 
+                                           widget="domain" 
+                                           options="{'model': 'model_name'}"
+                                           placeholder="e.g., [('state', '=', 'draft')]"/>
+                                </group>
+                                
+                                <div class="alert alert-info" role="alert" style="margin: 10px 0;">
+                                    <p><strong>Domain Filter Guide:</strong></p>
+                                    <ul>
+                                        <li>Use Odoo domain syntax to filter which records the user can access</li>
+                                        <li>Example: <code>[('state', '=', 'draft')]</code> - Only draft records</li>
+                                        <li>Example: <code>[('user_id', '=', user.id)]</code> - Only records owned by the user</li>
+                                        <li>Example: <code>[('company_id', '=', user.company_id.id)]</code> - Only company records</li>
+                                        <li>You can use dynamic variables like <code>user</code>, <code>uid</code>, <code>company</code></li>
+                                        <li>Leave empty to allow access to all records (based on CRUD permissions)</li>
+                                    </ul>
+                                </div>
+                                
+                                <group>
+                                    <field name="domain_valid" readonly="1" string="Domain Validation Status"/>
+                                </group>
+                            </page>
+                            
+                            <page string="Notes" name="notes">
+                                <field name="notes" placeholder="Add internal notes about this restriction..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- User Model Restriction Search View -->
+        <record id="view_user_model_restriction_search" model="ir.ui.view">
+            <field name="name">user.model.restriction.search</field>
+            <field name="model">user.model.restriction</field>
+            <field name="arch" type="xml">
+                <search string="Search Restrictions">
+                    <field name="user_id"/>
+                    <field name="model_id"/>
+                    <field name="model_name"/>
+                    
+                    <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                    <filter string="Inactive" name="inactive" domain="[('active', '=', False)]"/>
+                    <separator/>
+                    <filter string="With Domain" name="with_domain" domain="[('domain_restriction', '!=', False)]"/>
+                    <filter string="Read Only" name="read_only" domain="[('allow_read', '=', True), ('allow_write', '=', False), ('allow_create', '=', False), ('allow_delete', '=', False)]"/>
+                    <filter string="Full Access" name="full_access" domain="[('allow_read', '=', True), ('allow_write', '=', True), ('allow_create', '=', True), ('allow_delete', '=', True)]"/>
+                    <separator/>
+                    <filter string="Hidden Menus" name="hidden_menus" domain="[('hide_menu', '=', True)]"/>
+                    
+                    <group expand="0" string="Group By">
+                        <filter string="User" name="group_by_user" context="{'group_by': 'user_id'}"/>
+                        <filter string="Model" name="group_by_model" context="{'group_by': 'model_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        
+        <!-- Action for User Model Restriction -->
+        <record id="action_user_model_restriction" model="ir.actions.act_window">
+            <field name="name">Model Access Restrictions</field>
+            <field name="res_model">user.model.restriction</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_user_model_restriction_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first model access restriction
+                </p>
+                <p>
+                    Configure granular per-user access control for any model in Odoo.
+                </p>
+            </field>
+        </record>
+        
+        <!-- Menu Item -->
+        <menuitem id="menu_advanced_access_root"
+                  name="Advanced Access"
+                  sequence="100"
+                  groups="base.group_system"/>
+        
+        <menuitem id="menu_user_model_restriction"
+                  name="Model Access Restrictions"
+                  parent="menu_advanced_access_root"
+                  action="action_user_model_restriction"
+                  sequence="10"/>
+
+    </data>
+</odoo>

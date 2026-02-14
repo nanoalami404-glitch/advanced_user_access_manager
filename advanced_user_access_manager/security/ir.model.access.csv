@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_user_model_restriction_admin,access.user.model.restriction.admin,model_user_model_restriction,base.group_system,1,1,1,1
+access_user_model_restriction_user,access.user.model.restriction.user,model_user_model_restriction,base.group_user,1,0,0,0
+access_user_access_engine_admin,access.user.access.engine.admin,model_user_access_engine,base.group_system,1,1,1,1
+access_user_access_engine_user,access.user.access.engine.user,model_user_access_engine,base.group_user,1,0,0,0

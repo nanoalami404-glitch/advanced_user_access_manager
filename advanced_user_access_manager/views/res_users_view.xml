@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- Extended User Form View -->
+        <record id="view_users_form_advanced_access" model="ir.ui.view">
+            <field name="name">res.users.form.advanced.access</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                
+                <!-- Add Advanced Access tab -->
+                <xpath expr="//notebook" position="inside">
+                    <page string="Advanced Access Manager" name="advanced_access" groups="base.group_system">
+                        
+                        <group>
+                            <group>
+                                <field name="enable_advanced_restrictions" widget="boolean_toggle"/>
+                                <field name="restriction_count" readonly="1"/>
+                                <field name="last_restriction_update" readonly="1"/>
+                            </group>
+                        </group>
+                        
+                        <div class="alert alert-info" role="alert" style="margin: 10px 0;">
+                            <strong>About Advanced Access Restrictions</strong>
+                            <ul>
+                                <li>Enable this feature to configure granular per-model access control for this user</li>
+                                <li>Restrictions apply to ALL models in the system dynamically</li>
+                                <li>You can control CRUD permissions, hide menus, and restrict records via domains</li>
+                                <li>Changes take effect immediately after applying</li>
+                                <li>Administrator users cannot be restricted</li>
+                            </ul>
+                        </div>
+                        
+                        <group string="Model Access Restrictions" invisible="not enable_advanced_restrictions">
+                            <field name="model_restriction_ids" nolabel="1">
+                                <list editable="bottom" create="true" delete="true">
+                                    <field name="model_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="model_name" invisible="1"/>
+                                    <field name="allow_read" widget="boolean_toggle"/>
+                                    <field name="allow_write" widget="boolean_toggle"/>
+                                    <field name="allow_create" widget="boolean_toggle"/>
+                                    <field name="allow_delete" widget="boolean_toggle"/>
+                                    <field name="hide_menu" widget="boolean_toggle"/>
+                                    <field name="hide_create_button" widget="boolean_toggle"/>
+                                    <field name="hide_edit_button" widget="boolean_toggle"/>
+                                    <field name="hide_delete_button" widget="boolean_toggle"/>
+                                    <field name="domain_restriction"/>
+                                    <field name="domain_valid" invisible="1"/>
+                                    <field name="permission_summary"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </group>
+                        
+                        <div class="oe_button_box" invisible="not enable_advanced_restrictions">
+                            <button name="action_apply_restrictions" 
+                                    type="object" 
+                                    class="btn-primary"
+                                    string="Apply Restrictions"
+                                    icon="fa-check"
+                                    help="Apply or refresh access restrictions for this user"/>
+                            
+                            <button name="action_reset_restrictions" 
+                                    type="object" 
+                                    class="btn-warning"
+                                    string="Reset All"
+                                    icon="fa-refresh"
+                                    confirm="This will remove all access restrictions for this user. Are you sure?"
+                                    help="Remove all access restrictions and disable advanced access control"/>
+                            
+                            <button name="action_view_restrictions" 
+                                    type="object" 
+                                    class="btn-info"
+                                    string="View All Restrictions"
+                                    icon="fa-list"
+                                    help="Open detailed view of all restrictions"/>
+                        </div>
+                        
+                    </page>
+                </xpath>
+                
+                <!-- Add smart button for restrictions count -->
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button class="oe_stat_button" 
+                            type="object" 
+                            name="action_view_restrictions"
+                            icon="fa-lock"
+                            groups="base.group_system"
+                            invisible="not enable_advanced_restrictions">
+                        <field string="Restrictions" name="restriction_count" widget="statinfo"/>
+                    </button>
+                </xpath>
+                
+            </field>
+        </record>
+
+    </data>
+</odoo>
